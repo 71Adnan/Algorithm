@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Spectre.Console;
+
 
 enum Grade
 {
@@ -39,9 +40,7 @@ class Student
     }
 }
 
-// =====================
 // Doubly Linked List
-// =====================
 class DList
 {
     class Node
@@ -55,6 +54,7 @@ class DList
     Node head;
     Node tail;
 
+    //Add Student to First List
     public void AddFirst(Student s)
     {
         Node n = new Node(s);
@@ -70,6 +70,7 @@ class DList
         }
     }
 
+    //Add student to End List
     public void AddLast(Student s)
     {
         Node n = new Node(s);
@@ -108,6 +109,7 @@ class DList
         Program.ShowStudentsTable(ToList(), "All Students (Double List)");
     }
 
+    
     public void SortByName()
     {
         if (head == null) return;
@@ -132,6 +134,8 @@ class DList
 
         AnsiConsole.MarkupLine("[green]Sorted by name.[/]");
     }
+
+
 
     public void SortByAvg()
     {
@@ -177,151 +181,6 @@ class DList
     }
 }
 
-// =====================
-// BST Tree (by Id)
-// =====================
-class BST
-{
-    class Node
-    {
-        public Student S;
-        public Node L;
-        public Node R;
-        public Node(Student s) { S = s; }
-    }
-
-    Node root;
-
-    public bool Insert(Student s)
-    {
-        bool inserted = false;
-        root = InsertRec(root, s, ref inserted);
-        return inserted;
-    }
-
-    Node InsertRec(Node node, Student s, ref bool inserted)
-    {
-        if (node == null)
-        {
-            inserted = true;
-            return new Node(s);
-        }
-
-        if (s.Id < node.S.Id) node.L = InsertRec(node.L, s, ref inserted);
-        else if (s.Id > node.S.Id) node.R = InsertRec(node.R, s, ref inserted);
-        else inserted = false;
-
-        return node;
-    }
-
-    public List<Student> InOrderList()
-    {
-        List<Student> res = new List<Student>();
-        InOrderCollect(root, res);
-        return res;
-    }
-
-    void InOrderCollect(Node node, List<Student> res)
-    {
-        if (node == null) return;
-        InOrderCollect(node.L, res);
-        res.Add(node.S);
-        InOrderCollect(node.R, res);
-    }
-
-    public void PrintInOrder()
-    {
-        if (root == null)
-        {
-            AnsiConsole.MarkupLine("[red]There are no students.[/]");
-            return;
-        }
-        Program.ShowStudentsTable(InOrderList(), "Students InOrder (BST)");
-    }
-
-    public void PrintAbove85()
-    {
-        if (root == null)
-        {
-            AnsiConsole.MarkupLine("[red]There are no students.[/]");
-            return;
-        }
-
-        List<Student> res = new List<Student>();
-        Above85Collect(root, res);
-
-        if (res.Count == 0)
-        {
-            AnsiConsole.MarkupLine("[yellow]No students with score > 85.[/]");
-            return;
-        }
-
-        Program.ShowStudentsTable(res, "Students with score > 85");
-    }
-
-    void Above85Collect(Node node, List<Student> res)
-    {
-        if (node == null) return;
-        Above85Collect(node.L, res);
-        if (node.S.Avg > 85) res.Add(node.S);
-        Above85Collect(node.R, res);
-    }
-
-    public bool DeleteById(int id)
-    {
-        bool deleted = false;
-        root = DeleteRec(root, id, ref deleted);
-        return deleted;
-    }
-
-    Node DeleteRec(Node node, int id, ref bool deleted)
-    {
-        if (node == null) return null;
-
-        if (id < node.S.Id) node.L = DeleteRec(node.L, id, ref deleted);
-        else if (id > node.S.Id) node.R = DeleteRec(node.R, id, ref deleted);
-        else
-        {
-            deleted = true;
-
-            if (node.L == null) return node.R;
-            if (node.R == null) return node.L;
-
-            Node min = FindMin(node.R);
-            node.S = min.S;
-            node.R = DeleteRec(node.R, min.S.Id, ref deleted);
-        }
-
-        return node;
-    }
-
-    Node FindMin(Node node)
-    {
-        while (node.L != null) node = node.L;
-        return node;
-    }
-
-    // Recursive search by average
-    public List<Student> SearchByAvg(double target)
-    {
-        List<Student> res = new List<Student>();
-        SearchAvgRec(root, target, res);
-        return res;
-    }
-
-    void SearchAvgRec(Node node, double target, List<Student> res)
-    {
-        if (node == null) return;
-
-        SearchAvgRec(node.L, target, res);
-
-        if (Math.Abs(node.S.Avg - target) < 0.000001)
-            res.Add(node.S);
-
-        SearchAvgRec(node.R, target, res);
-    }
-}
-
 class Program
 {
     static void Main()
@@ -333,12 +192,11 @@ class Program
             string mode = AnsiConsole.Prompt(
                 new SelectionPrompt<string>()
                     .Title("[cyan]=== Select program mode ===[/]")
-                    .AddChoices("Double list", "BST Tree", "Exit")
+                    .AddChoices("Double list", "Exit")
             );
 
             if (mode == "Exit") break;
-            if (mode == "Double list") ListMode();
-            else if (mode == "BST Tree") TreeMode();
+            else if (mode == "Double list") ListMode();      
         }
     }
 
@@ -382,59 +240,7 @@ class Program
         }
     }
 
-    static void TreeMode()
-    {
-        BST tree = new BST();
-
-        AnsiConsole.MarkupLine("\n[cyan]Enter 5 students (BST: student number must be unique):[/]");
-        int count = 0;
-        while (count < 5)
-        {
-            Student s = ReadStudent();
-            if (tree.Insert(s)) count++;
-            else AnsiConsole.MarkupLine("[red]Duplicate number! Re-enter with a different number.[/]");
-        }
-
-        while (true)
-        {
-            string ch = AnsiConsole.Prompt(
-                new SelectionPrompt<string>()
-                    .Title("[yellow]--- BST Tree ---[/]")
-                    .AddChoices(
-                        "Show InOrder",
-                        "Add student",
-                        "Show students with score > 85",
-                        "Delete student by number",
-                        "Recursive search by average",
-                        "Back"
-                    )
-            );
-
-            if (ch == "Back") break;
-
-            if (ch == "Show InOrder") tree.PrintInOrder();
-            else if (ch == "Add student")
-            {
-                Student s = ReadStudent();
-                if (!tree.Insert(s)) AnsiConsole.MarkupLine("[red]Duplicate number! Not added.[/]");
-            }
-            else if (ch == "Show students with score > 85") tree.PrintAbove85();
-            else if (ch == "Delete student by number")
-            {
-                Console.Write("Enter the student's number to delete: ");
-                int id = ReadInt();
-                if (tree.DeleteById(id)) AnsiConsole.MarkupLine("[green]Deleted.[/]");
-                else AnsiConsole.MarkupLine("[red]The student could not be found.[/]");
-            }
-            else if (ch == "Recursive search by average")
-            {
-                Console.Write("Enter the result: ");
-                double t = ReadDouble();
-                PrintSearch(tree.SearchByAvg(t));
-            }
-        }
-    }
-
+  
     // ======= Spectre Table for Students =======
     public static void ShowStudentsTable(List<Student> students, string title)
     {
